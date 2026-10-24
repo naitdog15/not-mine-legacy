@@ -1,0 +1,7 @@
+{
+  "targets": ["minecraft:soul_campfire"],
+  "properties": { "lit": "true" },
+  "strength": 1.2,
+  "range": 1,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"]
+}

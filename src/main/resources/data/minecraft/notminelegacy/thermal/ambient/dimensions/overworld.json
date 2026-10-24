@@ -1,0 +1,7 @@
+{
+  "offset": 0.0,
+  "altitude": { "start": 80, "lapse_per_block": 0.00125 },
+  "diurnal_amplitude": 0.10,
+  "weather": { "rain": -0.15, "snow": -0.25, "thunder": -0.05 },
+  "underground": { "temperature": 0.6, "start": 8, "span": 12 }
+}

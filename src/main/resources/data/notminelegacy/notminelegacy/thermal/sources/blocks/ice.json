@@ -1,0 +1,6 @@
+{
+  "targets": ["minecraft:ice"],
+  "strength": -0.8,
+  "range": 0,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"]
+}

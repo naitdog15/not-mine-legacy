@@ -1,0 +1,6 @@
+{
+  "targets": ["minecraft:water"],
+  "strength": -0.4,
+  "range": 0,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"]
+}

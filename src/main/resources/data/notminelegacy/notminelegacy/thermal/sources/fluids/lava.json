@@ -1,0 +1,7 @@
+{
+  "targets": ["minecraft:lava"],
+  "strength": 3.0,
+  "range": 2,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"],
+  "scale_with_fluid_amount": true
+}

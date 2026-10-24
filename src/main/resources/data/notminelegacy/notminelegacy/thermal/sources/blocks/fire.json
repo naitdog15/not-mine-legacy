@@ -1,0 +1,6 @@
+{
+  "targets": ["#minecraft:fire"],
+  "strength": 2.5,
+  "range": 1,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"]
+}

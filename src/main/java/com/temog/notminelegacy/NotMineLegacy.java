@@ -2,9 +2,13 @@ package com.temog.notminelegacy;
 
 import com.mojang.logging.LogUtils;
 import com.temog.notminelegacy.compat.DonkeyChestBridge;
+import com.temog.notminelegacy.environment.temperature.gametest.ThermalTestContent;
+import com.temog.notminelegacy.environment.temperature.internal.TemperatureConfig;
+import com.temog.notminelegacy.scale.NMLAttributes;
 import com.temog.notminelegacy.structure.VillageKeyConfig;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 /**
@@ -30,6 +34,11 @@ public class NotMineLegacy {
     @SuppressWarnings("removal")
     public NotMineLegacy() {
         VillageKeyConfig.register();
+        TemperatureConfig.register();
+        // gametest-only thermal test receiver: registered only in NML's own non-production gametest runs
+        if (ThermalTestContent.enabled()) ThermalTestContent.register(FMLJavaModLoadingContext.get().getModEventBus());
+        // the scale attribute (id notminelegacy:scale) and its mixins live here; OO and others only use it
+        NMLAttributes.register(FMLJavaModLoadingContext.get().getModEventBus());
         prewarmExternalWorldgenTypes();
         // VanillaBackport's SpriteResourceLoader mixin triggers VanillaBackport.<clinit>
         // in a ForkJoin worker thread during texture atlas loading — at which point

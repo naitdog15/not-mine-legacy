@@ -1,0 +1,6 @@
+{
+  "targets": ["minecraft:snow_block", "minecraft:powder_snow"],
+  "strength": -0.5,
+  "range": 0,
+  "emit_faces": ["up", "down", "north", "south", "east", "west"]
+}

@@ -9,13 +9,23 @@
   "mixins": [
     "common.SpeechBubbleMobMixin",
     "common.TemptGoalThreadSafetyMixin",
-    "common.PlatformSafeConfigDevFix"
+    "common.PlatformSafeConfigDevFix",
+    "common.EntityScaleMixin",
+    "common.LivingEntityScaleMixin",
+    "common.PlayerScaleMixin",
+    "common.InteractionScaleMixin",
+    "common.PhantomDimensionsScaleMixin",
+    "common.PoseDimensionsScaleMixin",
+    "common.SnifferDimensionsScaleMixin",
+    "common.WardenDimensionsScaleMixin",
+    "common.SpecialDimensionsScaleMixin"
   ],
   "client": [
     "client.GeckoLibCreeperRendererFallbackMixin",
     "client.EntityModelSetWolfArmorFallbackMixin",
-    "client.MusicFadeManagerDevFix",
-    "client.ParticularCascadeHudSuppressMixin"
+    "client.ParticularCascadeHudSuppressMixin",
+    "client.EntityRenderDispatcherScaleMixin",
+    "client.EntityRendererNameTagScaleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

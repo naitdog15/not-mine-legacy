@@ -28,8 +28,11 @@ cohesion environment) and `MIGRATION_MAP.md` section 4.
 deliver); third-party jars copied read-only from the monorepo's `modern_1.20.1/run/mods_raw/`.
 The third-party union is 16 jars: the 14 direct runtime deps (Alex's Mobs, Citadel, Naturalist, Quark,
 Zeta, VanillaBackport, Aether, GeckoLib, Jade, Curios, JEI, Buzzier Bees, Twilight Forest, Sea Dwellers)
-plus two transitive libraries the 2026-08-31 smoke boot proved mandatory: `Platform-forge-1.20.1-1.2.11.3.jar`
-(required by vanillabackport `[1.2.11,)`) and `blueprint-1.20.1-7.1.3.jar` (required by buzzier_bees `[7.1.0,)`).
+plus two transitive libraries the 2026-08-31 smoke boot proved mandatory: Platform and `blueprint-1.20.1-7.1.3.jar`
+(required by buzzier_bees `[7.1.0,)`). Current VanillaBackport/Platform pair (2026-10-24):
+`VanillaBackport-forge-1.20.1-1.2.1.jar` + `Platform-forge-1.20.1-1.4.1.jar` (VB 1.2.1 requires platform `[1.4,)`;
+NML's mods.toml requires vanillabackport `[1.2.1,)`). The 2026-08-31 boot ran `vanillabackport-forge-1.20.1-1.1.5.1.jar`
++ `Platform-forge-1.20.1-1.2.11.3.jar` (VB 1.1.5.1 required platform `[1.2.11,)`).
 Never stage `notminelegacy-1.0.0.jar` into this repo's own `run/mods_raw` (dev sources provide it),
 and never stage the LSO jar here (not redistributable; building-bridges-only opt-in).
 
