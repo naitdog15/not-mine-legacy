@@ -104,7 +104,11 @@ final class VillageKeyRegistry extends SavedData {
 
     private void index(VillageKeyEntry entry) {
         byUuid.put(entry.villageKey(), entry);
-        byChunk.put(entry.chunkPos().toLong(), entry.villageKey());
+        UUID prev = byChunk.put(entry.chunkPos().toLong(), entry.villageKey());
+        if (prev != null && !prev.equals(entry.villageKey())) {
+            org.slf4j.LoggerFactory.getLogger(VillageKeyRegistry.class).warn(
+                    "[NML VillageKey] Chunk {} index overwritten: key {} replaced by {}", entry.chunkPos(), prev, entry.villageKey());
+        }
         byOrigin.put(entry.origin().asLong(), entry.villageKey());
     }
 }

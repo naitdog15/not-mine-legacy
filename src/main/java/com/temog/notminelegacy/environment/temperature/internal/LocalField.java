@@ -1,5 +1,6 @@
 package com.temog.notminelegacy.environment.temperature.internal;
 
+import com.temog.notminelegacy.api.thermal.CandidateResult;
 import com.temog.notminelegacy.environment.temperature.NmlTemperature;
 import com.temog.notminelegacy.environment.temperature.TemperatureSample;
 import com.temog.notminelegacy.environment.temperature.ThermalEmitter;
@@ -11,8 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.function.Predicate;
 
 /**
@@ -256,6 +259,7 @@ public final class LocalField {
         final int minY = Math.max(py - r, level.getMinBuildHeight());
         final int maxY = Math.min(py + r, level.getMaxBuildHeight() - 1);
         if (minY > maxY) return;
+        if (LocatorHook.usable() != null && scanRangedLocated(s, snap, level, px, py, pz, r, minY, maxY)) return;
 
         final Predicate<BlockState> ranged = snap.rangedPredicate();
         final ServerChunkCache chunks = level.getChunkSource();
@@ -310,6 +314,106 @@ public final class LocalField {
                 }
             }
         }
+    }
+
+    /**
+     * The ranged part driven by a registered {@code ThermalCandidateLocator}. The locator only says
+     * where to look: every candidate is re-checked against the box, the own/face cells, the loaded
+     * chunk and the live block state, and then goes through the same value, range and tie logic as the
+     * walk. Candidates are visited in the walk's order (chunk x, chunk z, section y, then y, z, x), so
+     * even the order of emitter calls matches.
+     *
+     * @return false when the locator could not answer (nothing was offered); the caller then walks
+     */
+    private static boolean scanRangedLocated(Scan s, ThermalSnapshot snap, ServerLevel level,
+                                             int px, int py, int pz, int r, int minY, int maxY) {
+        final LocatorHook.Registration reg = LocatorHook.usable();
+        if (reg == null) return false;
+        final int minX = px - r;
+        final int maxX = px + r;
+        final int minZ = pz - r;
+        final int maxZ = pz + r;
+        final long generation = snap.generation();
+        final CandidateResult result;
+        try {
+            result = reg.locator().locate(level, new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ), generation);
+        } catch (Throwable t) {
+            LocatorHook.fault(reg, t);
+            return false;
+        }
+        if (result == null || !result.isAvailable()) {
+            LocatorHook.unavailable++;
+            return false;
+        }
+        if (result.generation() != generation) {
+            LocatorHook.stale++;
+            return false;
+        }
+        LocatorHook.hits++;
+
+        final int cx0 = minX >> 4;
+        final int cz0 = minZ >> 4;
+        final int sy0 = minY >> 4;
+        final int czN = (maxZ >> 4) - cz0 + 1;
+        final int syN = (maxY >> 4) - sy0 + 1;
+        final int n = result.size();
+        final long[] order = new long[n];
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            final long packed = result.positionAt(i);
+            final int x = BlockPos.getX(packed);
+            final int y = BlockPos.getY(packed);
+            final int z = BlockPos.getZ(packed);
+            if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) continue;
+            if (Math.abs(x - px) + Math.abs(y - py) + Math.abs(z - pz) <= 1) continue;
+            // walk order: chunk x, chunk z, section y, then y, z, x inside the section
+            final int key = ((((((x >> 4) - cx0) * czN + ((z >> 4) - cz0)) * syN + ((y >> 4) - sy0)) * 16
+                    + (y & 15)) * 16 + (z & 15)) * 16 + (x & 15);
+            order[m++] = ((long) key << 32) | i;
+        }
+        Arrays.sort(order, 0, m);
+
+        final ServerChunkCache chunks = level.getChunkSource();
+        LevelChunk chunk = null;
+        int chunkX = Integer.MIN_VALUE;
+        int chunkZ = Integer.MIN_VALUE;
+        long lastKey = -1L;
+        for (int j = 0; j < m; j++) {
+            final long entry = order[j];
+            final long key = entry >>> 32;
+            if (key == lastKey) continue; // duplicate position
+            lastKey = key;
+            final long packed = result.positionAt((int) entry);
+            final int x = BlockPos.getX(packed);
+            final int y = BlockPos.getY(packed);
+            final int z = BlockPos.getZ(packed);
+            if ((x >> 4) != chunkX || (z >> 4) != chunkZ) {
+                chunkX = x >> 4;
+                chunkZ = z >> 4;
+                chunk = chunks.getChunkNow(chunkX, chunkZ);
+            }
+            if (chunk == null) continue; // absent column: skip, never load
+            LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(y >> 4));
+            BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
+            Object cell = snap.cell(state);
+            if (cell == null) continue;
+            final int dx = x - px;
+            final int dy = y - py;
+            final int dz = z - pz;
+            ThermalSource src;
+            if (cell instanceof ThermalSource st) {
+                src = st;
+            } else if (cell instanceof ThermalEmitter emitter) {
+                src = emit(emitter, state, level, new BlockPos(x, y, z), null);
+                if (src == null) continue;
+            } else {
+                continue;
+            }
+            final int d = Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)));
+            if (src.range() < d) continue;
+            s.offer(src, src.atDistance(d), rangedKey(d, dx, dy, dz), x, y, z);
+        }
+        return true;
     }
 
     /** Tie order of a ranged cell: distance, then y, z, x ascending. Always above the contact keys. */

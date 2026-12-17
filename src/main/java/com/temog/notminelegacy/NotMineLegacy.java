@@ -6,6 +6,7 @@ import com.temog.notminelegacy.environment.temperature.gametest.ThermalTestConte
 import com.temog.notminelegacy.environment.temperature.internal.TemperatureConfig;
 import com.temog.notminelegacy.scale.NMLAttributes;
 import com.temog.notminelegacy.structure.VillageKeyConfig;
+import com.temog.notminelegacy.structure.VillageKeyService;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -34,6 +35,8 @@ public class NotMineLegacy {
     @SuppressWarnings("removal")
     public NotMineLegacy() {
         VillageKeyConfig.register();
+        VillageKeyService.registerVanillaVillages();
+        VillageKeyService.registerVanillaStructureMobs();
         TemperatureConfig.register();
         // gametest-only thermal test receiver: registered only in NML's own non-production gametest runs
         if (ThermalTestContent.enabled()) ThermalTestContent.register(FMLJavaModLoadingContext.get().getModEventBus());

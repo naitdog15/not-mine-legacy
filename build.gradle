@@ -396,6 +396,9 @@ tasks.named('processResources', ProcessResources).configure {
 // Single-mod repo: the DEFAULT jar (and its reobfJar) is the shipping artifact. No moduleJarSpecs,
 // no per-module jar tasks. Manifest attributes mirror what the monorepo's module jar task wrote.
 tasks.named('jar', Jar).configure {
+    // Game test classes stay out of the jar: in a consumer's deobfuscated dev run their
+    // annotations are not remapped and the game test registry crashes on start.
+    exclude '**/gametest/*GameTests*.class'
     manifest {
         attributes([
             'Specification-Title'     : mod_id,
